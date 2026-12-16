@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref, watch, type Ref } from 'vue'
 import { apibase } from './apibase'
 
 export const formatSize = (size: number) => {
@@ -13,31 +13,37 @@ export const formatSize = (size: number) => {
     }
 }
 
-export default class DlUpdate {
-    name = ref('')
-    url = ref('')
-    md5 = ref('')
-    size = ref(0)
-    version = ref('')
-    ready: Promise<this>
-    constructor(name: string) {
-        this.ready = this.updator(name).then(async (url) => {
-            const res = await fetch(url)
-            if (res.ok) {
-                const data = await res.json()
-                this.name.value = data.name
-                this.url.value = data.url
-                this.md5.value = data.md5
-                this.size.value = data.size
-                this.version.value = data.version
-            } else {
-                throw new Error(`${res.status} ${res.statusText}`)
-            }
-            return this
+interface ClientUpdate {
+    url: string
+    version: string
+    size: string
+}
+
+const update = ref<ClientUpdate>()
+const loading = ref(false)
+
+// Single-file builds evaluate all route modules before the app mounts.
+async function loadUpdate() {
+    if (loading.value || update.value) return
+    loading.value = true
+    try {
+        const response = await fetch(await apibase('/upgrade/frostflake.json'))
+        if (!response.ok) return
+        const { url, version, size } = await response.json()
+        if (new URL(url).protocol !== 'https:' || !version || !Number.isFinite(size)) return
+        update.value = { url, version, size: formatSize(size) }
+    } catch {
+        // Offline or invalid response. Leave the download page available for a retry.
+    } finally {
+        loading.value = false
+    }
+}
+
+export function useClientUpdate(promptVisible?: Ref<boolean>) {
+    if (promptVisible) {
+        watch(promptVisible, (visible) => {
+            if (visible) return loadUpdate()
         })
     }
-    updator(name: string) {
-        return apibase(`/upgrade/${name}.json`)
-    }
-    formattedSize = computed(() => formatSize(this.size.value))
+    return { update, loading, loadUpdate }
 }

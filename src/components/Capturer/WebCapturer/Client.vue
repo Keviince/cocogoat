@@ -16,9 +16,11 @@
                 </div>
                 <div class="content">
                     由于浏览器限制，自动操作无法在网页完成
-                    <a class="dlink" href="/extra/client" target="_blank">
-                        如果插件没有自动启动，请点击此处下载辅助插件<small>（v{{ cVersion }} {{ cSize }}）</small>
-                    </a>
+                    <router-link class="dlink" :to="{ name: 'extra.client' }" target="_blank" rel="noopener">
+                        如果插件没有自动启动，请点击此处下载辅助插件<small v-if="update"
+                            >（v{{ update.version }} {{ update.size }}）</small
+                        >
+                    </router-link>
                     <div class="absolute-area">
                         <el-button class="start-btn start-gray" @click="enable(false)">
                             <div class="l">
@@ -86,8 +88,7 @@ import { library } from '@fortawesome/fontawesome-svg-core'
 import { faArrowPointer, faAngleRight, faCheck } from '@fortawesome/free-solid-svg-icons'
 import { CocogoatWebControl } from '@/modules/webcontrol'
 import { versionCompare } from '@/utils/versionCompare'
-import DlUpdate from '@/utils/dlUpdate'
-const latest = new DlUpdate('frostflake')
+import { useClientUpdate } from '@/utils/dlUpdate'
 library.add(faArrowPointer, faAngleRight, faCheck)
 export default defineComponent({
     props: {
@@ -101,6 +102,7 @@ export default defineComponent({
         const w = toRef(props, 'control')
         const loading = ref(true)
         const notFound = ref(false)
+        const { update } = useClientUpdate(notFound)
         const denied = ref(false)
         const gameNotFound = ref(false)
         const needUpdate = ref(false)
@@ -161,8 +163,7 @@ export default defineComponent({
             gameNotFound,
             needUpdate,
             version,
-            cVersion: latest.version,
-            cSize: latest.formattedSize,
+            update,
         }
     },
 })

@@ -20,9 +20,11 @@
                     </div>
                     <div class="content">
                         由于浏览器限制，自动滚动无法在网页完成
-                        <a class="dlink" href="/extra/client" target="_blank">
-                            如果插件没有自动启动，请点击此处下载辅助插件<small>（v{{ cVersion }} {{ cSize }}）</small>
-                        </a>
+                        <router-link class="dlink" :to="{ name: 'extra.client' }" target="_blank" rel="noopener">
+                            如果插件没有自动启动，请点击此处下载辅助插件<small v-if="update"
+                                >（v{{ update.version }} {{ update.size }}）</small
+                            >
+                        </router-link>
                         <button @click="enable">
                             {{ loading ? '检测中' : needUpdate ? '我已更新并重新运行客户端' : '我已下载并运行客户端' }}
                         </button>
@@ -37,8 +39,7 @@
 <script lang="ts">
 import { CocogoatWebControl } from '@/modules/webcontrol'
 import { ref, defineComponent, PropType, toRef, Ref } from 'vue'
-import DlUpdate from '@/utils/dlUpdate'
-const latest = new DlUpdate('frostflake')
+import { useClientUpdate } from '@/utils/dlUpdate'
 export default defineComponent({
     props: {
         modelValue: Number,
@@ -52,6 +53,7 @@ export default defineComponent({
         const w = toRef(props, 'w') as Ref<CocogoatWebControl>
         const loading = ref(false)
         const showModel = ref(false)
+        const { update } = useClientUpdate(showModel)
         const denied = ref(false)
         const gameNotFound = ref(false)
         const needUpdate = ref(false)
@@ -105,8 +107,7 @@ export default defineComponent({
             gameNotFound,
             needUpdate,
             version,
-            cVersion: latest.version,
-            cSize: latest.formattedSize,
+            update,
         }
     },
 })

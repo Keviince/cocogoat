@@ -3,14 +3,22 @@
         <template #title><span style="font-family: genshin">椰羊 · </span>霜华插件</template>
         <div :class="$style.client">
             <div class="center">
-                <el-link :href="url" type="primary">如果下载没有自动开始，请点击这里</el-link>
+                <template v-if="update">
+                    <iframe hidden :src="update.url" title="霜华插件下载"></iframe>
+                    <el-link :href="update.url" type="primary">如果下载没有自动开始，请点击这里</el-link>
+                </template>
+                <span v-else-if="loading">正在获取插件下载地址…</span>
+                <div v-else>
+                    暂时无法获取插件下载地址，请检查网络连接。
+                    <el-button @click="loadUpdate">重试</el-button>
+                </div>
                 <div class="faq">
                     <h3>无法运行、提示找不到 DLL？</h3>
                     <a href="https://aka.ms/vs/17/release/vc_redist.x64.exe" target="_blank">请点击这里</a>
                     下载并安装微软基础运行库，安装完成后即可正常运行
                 </div>
                 <div class="copyright">
-                    椰羊·霜华插件 v{{ version }} ({{ size }})
+                    椰羊·霜华插件<span v-if="update"> v{{ update.version }} ({{ update.size }})</span>
                     <br />
                     开发者：月海亭 YuehaiTeam
                 </div>
@@ -25,25 +33,13 @@
 </template>
 <script lang="ts">
 import { defineComponent, onMounted } from 'vue'
-import DlUpdate from '@/utils/dlUpdate'
-const latest = new DlUpdate('frostflake')
+import { useClientUpdate } from '@/utils/dlUpdate'
+
 export default defineComponent({
-    async beforeRouteEnter() {
-        await latest.ready
-    },
     setup() {
-        onMounted(async () => {
-            // iframe download
-            const iframe = document.createElement('iframe')
-            iframe.style.display = 'none'
-            iframe.src = latest.url.value
-            document.body.appendChild(iframe)
-        })
-        return {
-            url: latest.url,
-            version: latest.version,
-            size: latest.formattedSize,
-        }
+        const client = useClientUpdate()
+        onMounted(client.loadUpdate)
+        return client
     },
 })
 </script>
