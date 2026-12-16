@@ -1,3 +1,2 @@
 export * from './genshinData'
-import _amos from '@/generated/amos-data/amos/TextMap/TextMap-CHS'
-export const amos = _amos
+export { chs as amos } from '@/modules/achievements.mjs'

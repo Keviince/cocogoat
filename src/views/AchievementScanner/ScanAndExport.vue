@@ -64,7 +64,7 @@ import type { IAScannerData, IAScannerFaild } from './scanner/scanner'
 import { useRoute } from 'vue-router'
 import { getUrl } from '@/router'
 
-import achevementsAmos from '@/generated/amos-data/amos/achievements/index'
+import achevementsAmos from '@/modules/achievements.mjs'
 
 export default defineComponent({
     setup() {

@@ -72,7 +72,7 @@ export class AchievementItem implements IAchievementItem {
     }
     get amos() {
         if (this._amos) return Promise.resolve(this._amos)
-        const achievementsAmos = import('@/generated/amos-data/amos/achievements/index')
+        const achievementsAmos = import('@/modules/achievements.mjs')
         const goalMap = import('@/views/Achievement/goalMap')
         const achPartialAmos = import('@/generated/amos-data/amos/achievements/partial')
         return Promise.all([achievementsAmos, achPartialAmos, goalMap]).then(

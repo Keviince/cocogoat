@@ -1,4 +1,4 @@
-import achevementsAmos from '@/generated/amos-data/amos/achievements/index'
+import achevementsAmos from '@/modules/achievements.mjs'
 export const goalMap = {} as Record<number, number>
 const goalKeys = {
     31: 'sumeru-the-rainforest-of-lore',
